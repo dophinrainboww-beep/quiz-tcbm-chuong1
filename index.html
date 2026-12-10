@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 1 — Tổng quan về tổ chức bộ máy — Tổ chức bộ máy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 1 — Tổng quan về tổ chức bộ máy</h1>
+    <p>46 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 46 câu, nộp bài mới chấm (tối đa 46 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/46</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/46</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Cấu trúc bộ máy tổ chức thường:", "options": {"A": "Ổn định", "B": "Không ổn định", "C": "Bình thường", "D": "Tất cả các đáp án đều đúng"}, "answer": "B"}, {"n": 2, "q": "Các yêu cầu cơ bản của tổ chức bộ máy KHÔNG bao gồm:", "options": {"A": "Đảm bảo gắn với việc thực hiện mục tiêu cuối cùng của tổ chức", "B": "Đảm bảo sự rõ ràng về quyền hạn, trách nhiệm, không chồng chéo, không bỏ", "C": "Đảm bảo tính chặt chẽ trong quan hệ phối hợp", "D": "Đảm bảo chắc chắn sự thành công trong cạnh tranh"}, "answer": "D"}, {"n": 3, "q": "Các yếu tố cơ bản ảnh hưởng đến tổ chức bộ máy KHÔNG bao gồm:", "options": {"A": "Mục tiêu của tổ chức", "B": "Tính chất và đặc điểm hoạt động của tổ chức", "C": "Quan hệ sở hữu tồn tại trong tổ chức", "D": "Đối thủ cạnh tranh"}, "answer": "D"}, {"n": 4, "q": "Các Hoạt động tổ chức bộ máy bao gồm:", "options": {"A": "2 hoạt động", "B": "3 hoạt động", "C": "4 hoạt động", "D": "5 hoạt động"}, "answer": "D"}, {"n": 5, "q": "Đâu KHÔNG phải là sản phẩm đầu ra của hoạt động tổ chức bộ máy:", "options": {"A": "Bản quy định chức năng, nhiệu vụ", "B": "Danh mục các chức danh công việc và kết quả phân tích công việc", "C": "Quy chế hoạt động của bộ máy tổ chức", "D": "Quy chế quản lý tài chính của tổ chức"}, "answer": "D"}, {"n": 6, "q": "Tổ chức được cấu thành bởi:", "options": {"A": "3 yếu tố", "B": "4 Yếu tố", "C": "5 Yếu tố", "D": "6 yếu tố"}, "answer": "D"}, {"n": 7, "q": "“Sơ đồ bộ máy tổ chức” là:", "options": {"A": "Những hình ảnh minh họa các bộ phận cấu thành trong tổ chức và mối quan hệ giữa các bộ phận cấu thành nên tổ chức", "B": "Hình ảnh về cơ cấu tổ chức", "C": "Hình ảnh thể hiện mối quan hệ trong tổ chức", "D": "Bộ máy của các tổ chức trong các doanh nghiệp"}, "answer": "A"}, {"n": 8, "q": "Trong quy luật mục tiêu rõ ràng, để xác định hiệu quả của tổ chức không cần căn cứ:", "options": {"A": "Yếu tố tâm lý người lao động", "B": "Yếu tố quản lý vận hành", "C": "Yếu tố kết quả của tổ chức", "D": "Yếu tố đầu vào"}, "answer": "A"}, {"n": 9, "q": "Sản phẩm đầu ra của hoạt động tổ chức bộ máy KHÔNG gồm:", "options": {"A": "Đề án tái cấu trúc tổ chức", "B": "Quy chế hoạt động của tổ chức", "C": "Năng lực của người lao động", "D": "Kết quả phân tích công việc"}, "answer": "C"}, {"n": 10, "q": "Nếu mỗi doanh nghiệp thực hiện tốt công tác tổ chức bộ máy thì góp phần giúp xã hội:", "options": {"A": "Giảm mâu thuẫn xã hội", "B": "Tất cả các đáp án đều đún", "C": "Tăng cường việc thực hiện trách nhiệm xã hội của doanh nghiệp ổn định và phát triển", "D": "Ổn định và phát triển"}, "answer": "B"}, {"n": 11, "q": "Xét theo góc độ là danh từ, “Tổ chức” là:", "options": {"A": "Tất cả các đáp án đều đúng", "B": "Một nhóm người có chung nhiệm vụ", "C": "Cơ cấu tồn tại của sự vật với ít nhất một phương án sắp đặt và liên kết nhất định của các yếu tố cấu thành", "D": "Một tập hợp có hai người cùng chung mục đích"}, "answer": "C"}, {"n": 12, "q": "Quy luật nào KHÔNG thuộc quy luật của * tổ chức trong các phương án sau:", "options": {"A": "Quy luật cạnh tranh của tổ chức", "B": "Quy luật vận động không ngừng và vận động theo quy trình của tổ chức", "C": "Quy luật cấu trúc đồng nhất và đặc thù của tổ chức", "D": "Quy luật tự điều chỉnh của tổ chức"}, "answer": "A"}, {"n": 13, "q": "Đảm bảo tỷ lệ hợp lý giữa các thành phần cấu thành nên tổ chức thuộc nguyên tắc nào:", "options": {"A": "Nguyên tắc linh hoạt", "B": "Nguyên tắc đồng bộ", "C": "Nguyên tắc cân đối", "D": "Nguyên tắc quản lý hệ thống"}, "answer": "C"}, {"n": 14, "q": "Cơ cấu tổ chức về nguyên lý cơ bản phải thể hiện rõ các nội dung:", "options": {"A": "Cấp bậc, mức độ của việc phân chia công việc cho các bộ phận hoạt động trong tổng thể tổ chức", "B": "Cấp bậc và mức độ của các quy định và thủ tục phải thực hiện", "C": "Thẩm quyền ban hành các quyết định", "D": "Tất cả các đáp án đều đúng"}, "answer": "D"}, {"n": 15, "q": "Quy luật tự điều chỉnh của tổ chức KHÔNG chịu ảnh hưởng của nhân tố:", "options": {"A": "Trình độ tổ chức của hệ thống điều khiển", "B": "Bộ máy quản lý giúp việc của thủ trưởng", "C": "Trình độ của người quản lý đơn vị", "D": "Nhu cầu làm việc của cá nhân trong tổ chức"}, "answer": "D"}, {"n": 16, "q": "“Cơ chế hoạt động của tổ chức” là:", "options": {"A": "Quy định về phương thức hoạt động của tổ chức", "B": "Quy định về các lĩnh vực hoạt động của tổ chức", "C": "Chế độ hoạt động của các bộ phận trong cấu trúc bộ máy tổ chức", "D": "Cách thức hoạt động được ghi trong danh mục chức danh công việc"}, "answer": "C"}, {"n": 17, "q": "Cơ cấu tổ chức về nguyên lý cơ bản phải thể hiện rõ các nội dung:", "options": {"A": "Cấp bậc, mức độ của việc phân chia công việc cho các bộ phận hoạt động trong tổng thể tổ chức", "B": "Cấp bậc và mức độ của các quy định và thủ tục phải thực hiện", "C": "Thẩm quyền ban hành các quyết định", "D": "Tất cả các đáp án đều đúng"}, "answer": "D"}, {"n": 18, "q": "Xét theo góc độ là danh từ, “Tổ chức” là:", "options": {"A": "Tất cả các đáp án đều đúng", "B": "Một nhóm người có chung nhiệm vụ", "C": "Cơ cấu tồn tại của sự vật với ít nhất một phương án sắp đặt và liên kết nhất định của các yếu tố cấu thành", "D": "Một tập hợp có hai người cùng chung mục đích"}, "answer": "C"}, {"n": 19, "q": "Đối với tổ chức, nếu tổ chức bộ máy tốt sẽ tránh được:", "options": {"A": "Sự lãng phí, tổn thất hay sứ mệnh không được thực thi", "B": "Công việc trì trệ", "C": "Bỏ sót chức năng", "D": "Tất cả các đáp án đều đúng"}, "answer": "D"}, {"n": 20, "q": "Trong quy luật mục tiêu rõ ràng, mục tiêu chiến lược được xem là:", "options": {"A": "Đường lối phát triển chung trong một thời gian dài của tổ chức", "B": "Nhu cầu của người lao động", "C": "Kết quả hoạt động của doanh nghiệp", "D": "Kết quả hoạt động của người lao động"}, "answer": "A"}, {"n": 21, "q": "Quy luật nào KHÔNG thuộc quy luật của tổ chức trong các phương án sau:", "options": {"A": "Quy luật cạnh tranh của tổ chức", "B": "Quy luật vận động không ngừng và vận động theo quy trình của tổ chức", "C": "Quy luật cấu trúc đồng nhất và đặc thù của tổ chức", "D": "Quy luật tự điều chỉnh của tổ chức"}, "answer": "A"}, {"n": 22, "q": "Các yếu tố bên trong tổ chức có ảnh hưởng đến hoạt động tổ chức bộ máy:", "options": {"A": "Sự ổn định của kinh tế, chính trị", "B": "Văn hóa xã hội tại địa phương", "C": "Đặc trưng của thị trường lao động", "D": "Năng lực của lãnh đạo tổ chức"}, "answer": "D"}, {"n": 23, "q": "Các yếu tố cơ bản cấu thành nên một tổ chức gồm:", "options": {"A": "Mục tiêu của tổ chức, chức năng hoạt động, con người", "B": "Thời gian hoạt động, mục tiêu của tổ chức, nhiệm vụ của tổ chức", "C": "Mục tiêu của tổ chức, con người, cơ cấu tổ chức, cơ chế hoạt động của tổ chức, thời gian hoạt động, điều kiện vật chất", "D": "Con người, điều kiện vật chất, chức năng hoạt động"}, "answer": "C"}, {"n": 24, "q": "Yếu tố KHÔNG ảnh hưởng đến hoạt động tổ chức bộ máy là:", "options": {"A": "Địa bàn, phạm vi hoạt động", "B": "Sở thích của người lao động", "C": "Trình độ khoa học công nghệ", "D": "Cơ chế, chính sách của Nhà nước"}, "answer": "B"}, {"n": 25, "q": "“Bộ máy tổ chức” là:", "options": {"A": "Bộ máy hoạt động của tổ chức theo quy trình nhất định", "B": "Tất cả các sản phẩm đầu ra của các hoạt động tổ chức bộ máy, phản ánh cấu trúc và nguyên lý vận hành đồng bộ của các bộ phận cấu thành nên tổ chức", "C": "Bộ máy phản ánh cấu trúc và nguyên lý vận hành đồng bộ của tổ chức", "D": "Bộ máy bao gồm các bộ phận cấu thành nên tổ chức"}, "answer": "B"}, {"n": 26, "q": "Trong quy luật hệ thống, quan hệ vào - ra được hiểu là:", "options": {"A": "Tác động của môi trường lên hệ thống và tác động trở lại của hệ thống lên môi trường", "B": "Số lượng nguyên vật liệu đầu vào và đầu ra của tổ chức", "C": "Số lượng lao động tuyển được và lao động rời bỏ tổ chức", "D": "Chỉ tiêu mà tổ chức giao cho người lao động và kết quả mà người lao động đạt được"}, "answer": "A"}, {"n": 27, "q": "Trong quy luật hệ thống, quan hệ đẳng cấp của hệ thống tổ chức được hiểu là:", "options": {"A": "Quan hệ giữa các công ty đối tác với nhau", "B": "Quan hệ của tổ chức với các công ty đối tác", "C": "Quan hệ giữa các phòng ban trong tổ chức", "D": "Quan hệ dọc (cấp trên – cấp dưới) trong hệ thống"}, "answer": "D"}, {"n": 28, "q": "Quy luật vận động không ngừng và vận động theo quy trình của tổ chức được hiểu là:", "options": {"A": "Bộ máy lúc nào cũng hoạt động liên tục", "B": "Tổ chức luôn đạt kết quả cao", "C": "Tổ chức đã có vị thế trên thương trường", "D": "Trong bộ máy tổ chức có cả tay lái và bộ phận hãm"}, "answer": "D"}, {"n": 29, "q": "Trong quy luật hệ thống, quan hệ điều khiển được của hệ thống tổ chức được hiểu là:", "options": {"A": "Mối quan hệ giữa cấp trên với cấp dưới", "B": "Mối quan hệ giữa nhân viên với nhân viên", "C": "Mối quan hệ giữa các công ty đối tác với nhau", "D": "Sự tác động liên tục của quản lý lên hệ thống để hướng hành vi của hệ thống theo một quỹ đạo đã xác định"}, "answer": "D"}, {"n": 30, "q": "xét theo gốc độ là một hoạt động “tổ chức” được hiểu là:", "options": {"A": "Hoạt động liên hiệp nhiều người lại dễ thực hiện 1 nhiệm vụ, mục tiêu nhất định", "B": "Một tập hợp gồm nhiều người", "C": "Một đơn vị có hai người trở lên", "D": "Một tập hợp xã hội"}, "answer": "A"}, {"n": 31, "q": "xét theo gốc độ danh từ “tổ chức” được hiểu là:", "options": {"A": "Cơ cấu tồn tại của sự vật với ít nhất một phương án săp đặt và liên kết nhất định với các yếu tố cấu thành", "B": "Hoạt động liên hiệp nhiều người lại để thực hiện một nhiệm vụ", "C": "Một nhóm người có chung một nhiệm vụ", "D": "Một tập hợp có hai người cùng chung mục đích"}, "answer": "A"}, {"n": 32, "q": "các yếu tố cơ bản cấu thành lên một tổ chức gồm:", "options": {"A": "Mục tiêu của tổ chức, con người, cơ cấu tỏo chức, cơ chế hoạt động của tổ chức,thời gian hoạt động, điều kiện vật chất", "B": "Con người, điều kiện vật chất, chức năng hoạt động", "C": "Mục tiêu của tổ chức, chức năng hoạt động, con người", "D": "Thời gian hoạt động, mục tiêu của tổ chức, nhiệm vụ của tổ chức"}, "answer": "A"}, {"n": 33, "q": "việc xác định mục tiêu của tổ chức là cở sở:", "options": {"A": "Tất cả các đáp án đều đúng", "B": "Xây dựng bầu không khí tâm lý tích cực, giải quyết xung đột, tiến tới sự đồng thuận trong tổ chức", "C": "Phối hợp hành động của con người với nhau trong tổ chức một cách chặt chẽ", "D": "Thống nhất về quan điểm, thái độ, quy chế lợi ích và một số giá trị chung khác của tổ chức"}, "answer": "A"}, {"n": 34, "q": "“ tổ chức bộ máy” là:", "options": {"A": "Tổng hợp các hoạt động từ thiết kế tổ chức, phân tích dòng công việc, thiết lập cơ chế vận hành đến đánh giá bộ máy tổ chức và tái cơ cấu nhằm thực iện có hiệu quả sứ mệnh, mục tiêu mà tổ chức đặt ra", "B": "Tổ chức quá trình hoạt động của tổ chức nhằm hoàn thành mục tiêu của tổ chức", "C": "Việc thiết lập cơ chế vận hành nhằm hoàn thành sứ mệnh tổ chức", "D": "Quá trình hoạt động nhằm hoàn thành mục tiêu của tổ chức"}, "answer": "A"}, {"n": 35, "q": "“sơ đồ tổ chức bộ máy” là", "options": {"A": "Nững hình ảnh minh họa các bộ phận cấu thành trong tổ chức và mối quan hệ giữa các bộ phận cấu thành nên tổ chức", "B": "Hình ảnh về cơ cấu tỏ chức", "C": "Hìh ảnh thể hiện mối quan hệ trong tổ chức", "D": "Bộ máy của các tổ chức trong các doanh nghiệp"}, "answer": "A"}, {"n": 36, "q": "“Bộ máy tổ chức\" là:", "options": {"A": "Tất cả các sản phẩm đầu ra của các hoạt động tổ chức bộ máy, phản ánh cấu trúc và nguyên lý vận hành đồng bộ của các bộ phận cấu thành nên tổ chức", "B": "Bộ máy hoạt động của tổ chức theo quy trình nhất định", "C": "Bộ máy phản ánh cấu trúc và nguyên lý vận hành đồng bộ của tổ chức.", "D": "Bộ máy bao gồm các bộ phận cấu thành nên tổ chức"}, "answer": "A"}, {"n": 37, "q": "Khi tổ chức bộ máy phải đảm bảo các quy luật:", "options": {"A": "Tất cả các đáp án đều đúng.", "B": "Quy luật mục tiêu rõ rằng, quy luật hệ thống", "C": "Quy luật cấu trúc đồng nhất, quy luật vận động không ngừng", "D": "Quy luật tự điều chỉnh của tổ chức"}, "answer": "A"}, {"n": 38, "q": "Nhận diện đáp án đúng về các quy luật của tổ chứctrong các phương án dưới đây", "options": {"A": "Quy luật tự điều chỉnh của tổ chức", "B": "Quy luật thống nhất và đặc thù của tổ chức", "C": "Quy luật vận động không ngừng và vận động chuyển hóa tổ chức", "D": "Quy luật cấu trúc hệ thống tổ chức"}, "answer": "A"}, {"n": 39, "q": "cơ cấu tổ chức về nguyên lý cơ bản phải thực hiện roc các nội dung:", "options": {"A": "Tất cả đáp án đều đúng", "B": "Cấp bậc, mức độ của việc phân chia công việc cho các cán bộ phận hoạt động trong tổng thể tổ chức", "C": "Cấp bậc và mức độ của các quy điijnh và thủ tục phải thực hiện", "D": "Thẩm quyền ban hành các quyết định"}, "answer": "A"}, {"n": 40, "q": "sản phẩm đầu ra của hoạt động tổ chức bộ máy gồm:", "options": {"A": "Tất cả đáp án đúng", "B": "Đề án bộ máy tổ chức hoặc đề án tái cấu trúc", "C": "Sơ đồ bộ máy tổ chức, quy chế hoạt động của tổ chức", "D": "Danh mục casc chức danh công việc và kết quả phân tích công việc"}, "answer": "A"}, {"n": 41, "q": "mục tiêu chung của hoạt động tỏ chức bộ máy :", "options": {"A": "Tất cả các đáp án đều đúng", "B": "Xây dựng được một bộ máy tổ chức gon nhẹ, có hiệu lực cao", "C": "Xây dựng nề nếp văn hóa của tổ chức, tổ chức côg việc khoa học", "D": "Tạo điều kiện để tổ chức có thể thích ứng nhan với những biến động của môi trường"}, "answer": "A"}, {"n": 42, "q": "“cơ cấu tổ chức” là", "options": {"A": "cách thức bố trí, xắp xếp các bộ phận cấu thành tổ chức thực hiện chức năng, nhiệm vụ của tổ chức", "B": "các bộ phận cấu thành tổ chức", "C": "quy định về số lượng người trong tổ chức", "D": "tỷ lệ nhân viên trong tổ chức"}, "answer": "A"}, {"n": 43, "q": "“cơ chế hoạt động của tổ chức” là", "options": {"A": "Chế độ hoạt động của các bộ phận trong cấu trúc bộ máy tổ chức", "B": "Quy định về phương thức hoạt động của tổ cức", "C": "Quy định về các lĩnh vực hoạt động của tổ chức", "D": "Cách thức hoạt động được ghi trong danh mục chức danh công việc"}, "answer": "A"}, {"n": 44, "q": "đảm bảo tỷ lệ hợp lý giữa các thành phần cấu thành nên tổ chức thuọc nguyên tắc nào:", "options": {"A": "Nguyên tắc cân đối", "B": "Nguyên tắc linh hoạt", "C": "Nguyên tắc đồng bộ", "D": "Nguyên tắc quản lý hệ thống"}, "answer": "A"}, {"n": 45, "q": "công tác tổ chức bộ máy KHÔNG bao gồm:", "options": {"A": "Phân công công việc theo sở thích của người lao động", "B": "Thiết kế chức danh công việc của các bộ phận chức năg", "C": "Quy định chức năng, nhiệm vụ, quyền hàn, trách nhiệm của từng bộ phận", "D": "Xác định sứ mệnh, tầm nhìn, mục tiêu của tổ chức"}, "answer": "A"}, {"n": 46, "q": "nội dung của công tác tổ chức bộ máy bao gồm:", "options": {"A": "Tất cả đáp án đều đúng", "B": "Thiết kế cấu trúc bộ máy tổ chức", "C": "Thiết kế công việc, phân tích công việc", "D": "Xây dựng quy chế hoạt động của bộ máy tổ chức"}, "answer": "A"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 46 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+</body>
+</html>
